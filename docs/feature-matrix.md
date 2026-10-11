@@ -143,8 +143,18 @@ Garanti is usable for cashier-core, **through Kart Saklama + Switch, not the cla
   - `4824898262197018` declines everything with `05`.
   - The live suite waits for the environment and retries tokenisation, which is idempotent. The card can be overridden with `GARANTI_SANDBOX_CARD`.
 
-## 7. Open questions for the sandbox (phase 0)
-- Full 3D_PAY round trip with a token and with a raw card: callback field values, `mdStatus`, and whether `orderId` comes back unchanged with `generateOrderId=N`.
+## 7. Browser tests through a deployed test app (2026-10-11)
+- **3D_PAY with a saved token** (Shop&Fly Visa, OTP `123456`):
+  - The post-back carries `requestId`/`orderId` = our key, `mdStatus=1`, `approved=true`, `authCode`, `retrefNum` and `hashedData`.
+  - The hash verifies with the documented formula. The order inquiry confirmed the payment, and a ₺1 refund by our key worked.
+- **Hosted payment page (SOS):**
+  - The customer enters the card on Garanti's page; nothing is pre-filled, by design.
+  - Garanti POSTs to `successUrl` with the same fields as a 3D post-back, plus `usedCardReward`/`usedFirmReward`. This is undocumented.
+  - Its `hashedData` uses the **payment's internal request id** (`RQST…`, only visible as `transaction.requestId` in the order inquiry) in place of the posted `requestId`: `UPPER(SHA256(RQST… . swtId . returnCode . reasonCode . message . password))`.
+  - The driver relies on the signed order inquiry instead, which also yields that `RQST…` id as `gateway_payment_id`. A ₺1 refund with it as `originalRequestId` worked.
+
+## 8. Open questions for the sandbox (phase 0)
+- ~~Full 3D_PAY round trip with a token~~ (done, §7); with a raw card.
 - The hosted card-entry page end to end: callback fields and hash.
 - Whether `requestId` can be our idempotency key (unique per request: a retry with a new key is a new request anyway).
 - Order inquiry while a 3D payment is pending (`02/04`) and after an abandoned 3D.
