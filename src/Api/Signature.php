@@ -1,6 +1,6 @@
 <?php
 
-namespace CashierGaranti\Garanti;
+namespace CashierGaranti\Api;
 
 use Carbon\CarbonImmutable;
 

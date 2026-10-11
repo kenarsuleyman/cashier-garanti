@@ -4,7 +4,7 @@ namespace CashierGaranti\Tests;
 
 use CashierCore\CashierServiceProvider;
 use CashierCore\Gateway\Data\CardData;
-use CashierGaranti\Garanti\Signature;
+use CashierGaranti\Api\Signature;
 use CashierGaranti\GarantiServiceProvider;
 use CashierGaranti\Tests\Fixtures\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -32,6 +32,7 @@ abstract class TestCase extends OrchestraTestCase
         $app['config']->set('app.url', 'https://shop.test');
         $app['config']->set('app.key', 'base64:2fl+Ktvkfl+Fuz4Qp/A75G2RTiWVA/ZoKZvp6fiiM10=');
         $app['config']->set('cashier.gateway', 'garanti');
+        $app['config']->set('cashier-garanti.sandbox', true);
         $app['config']->set('cashier-garanti.switch_id', self::SWITCH_ID);
         $app['config']->set('cashier-garanti.switch_password', self::SWITCH_PASSWORD);
         $app['config']->set('cashier-garanti.base_url', 'https://gbtaksimtunel-integration.garanti.com.tr');
@@ -75,7 +76,7 @@ abstract class TestCase extends OrchestraTestCase
 
     protected function signature(): Signature
     {
-        return app(Signature::class);
+        return new Signature(self::SWITCH_ID, self::SWITCH_PASSWORD);
     }
 
     /**

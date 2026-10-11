@@ -2,7 +2,7 @@
 
 namespace CashierGaranti\Tests\Unit;
 
-use CashierGaranti\Garanti\Signature;
+use CashierGaranti\Api\Signature;
 use PHPUnit\Framework\TestCase;
 
 /**

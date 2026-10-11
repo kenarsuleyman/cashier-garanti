@@ -61,6 +61,7 @@ class LiveTest extends TestCase
         parent::defineEnvironment($app);
 
         $app['config']->set('app.url', 'https://cashier-garanti.test');
+        $app['config']->set('cashier-garanti.sandbox', true);
         $app['config']->set('cashier-garanti.base_url', self::TEST_HOST);
         $app['config']->set('cashier-garanti.switch_id', static::env('GARANTI_SANDBOX_SWITCH_ID') ?? self::SWITCH_ID);
         $app['config']->set('cashier-garanti.switch_password', static::env('GARANTI_SANDBOX_SWITCH_PASSWORD') ?? self::SWITCH_PASSWORD);
@@ -124,8 +125,9 @@ class LiveTest extends TestCase
 
         $method = $this->saveCard($user);
         $this->assertSame(32, strlen($method->token));
-        $this->assertSame('2019', $method->last_four);
-        $this->assertSame('554960', $method->bin);
+        $this->assertSame($this->card()->lastFour(), $method->last_four);
+        // Garanti returns 6 or 8 BIN digits depending on the card.
+        $this->assertStringStartsWith(substr($this->card()->digits(), 0, 6), $method->bin);
 
         // Response signatures verify (ISO timestamps hashed as epoch milliseconds).
         $payment = $user->charge(1050, options: ['description' => 'Live test']);

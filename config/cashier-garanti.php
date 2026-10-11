@@ -12,19 +12,24 @@ return [
     | password in the Switch panel ("Parola Güncelleme"). Set
     | CASHIER_GATEWAY=garanti to make Garanti the default cashier-core gateway.
     |
-    | The defaults are Garanti's public test credentials from the docs.
+    | GARANTI_SANDBOX=true uses Garanti's test environment, with its public test
+    | credentials when GARANTI_SWITCH_ID / GARANTI_SWITCH_PASSWORD are empty.
+    | Configuration is validated when the gateway is first used; run
+    | "php artisan cashier:doctor" to check it.
     |
     */
 
-    'switch_id' => env('GARANTI_SWITCH_ID', 'CC82C381E078482AB328943FCCB7100C'),
+    'sandbox' => env('GARANTI_SANDBOX', false),
 
-    'switch_password' => env('GARANTI_SWITCH_PASSWORD', '123asdASD@'),
+    'switch_id' => env('GARANTI_SWITCH_ID'),
+
+    'switch_password' => env('GARANTI_SWITCH_PASSWORD'),
 
     // Free text identifying the caller in Garanti's logs (max 36 characters).
     'user_id' => env('GARANTI_USER_ID', 'cashier'),
 
-    // Test: https://gbtaksimtunel-integration.garanti.com.tr  Live: https://kartsaklamabackend.garanti.com.tr
-    'base_url' => env('GARANTI_BASE_URL', 'https://gbtaksimtunel-integration.garanti.com.tr'),
+    // Leave empty: the test or live host is picked from "sandbox".
+    'base_url' => env('GARANTI_BASE_URL'),
 
     /*
     |--------------------------------------------------------------------------
@@ -72,6 +77,25 @@ return [
         'connect_timeout' => env('GARANTI_HTTP_CONNECT_TIMEOUT', 10),
     ],
 
-    'logger' => env('GARANTI_LOGGER'),
+    /*
+    |--------------------------------------------------------------------------
+    | Connections (several merchant accounts)
+    |--------------------------------------------------------------------------
+    |
+    | Each connection overrides the settings above. Use it as "garanti:storeB":
+    |
+    |     $user->newSubscription('default', 'pro')->gateway('garanti:storeB')->create($method);
+    |     Garanti::gateway('storeB')->installmentOptions(...);
+    |
+    | API calls are logged through cashier-core: set CASHIER_LOGGER to a log channel.
+    |
+    */
+
+    'connections' => [
+        // 'storeB' => [
+        //     'switch_id' => env('GARANTI_STOREB_SWITCH_ID'),
+        //     'switch_password' => env('GARANTI_STOREB_SWITCH_PASSWORD'),
+        // ],
+    ],
 
 ];

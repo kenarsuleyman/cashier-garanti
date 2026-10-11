@@ -321,7 +321,7 @@ class GarantiGatewayTest extends TestCase
         $payment = $this->createCustomer()->pay(5000, ['card' => $this->card()])->payment();
 
         $callback = ['swtId' => self::SWITCH_ID, 'requestId' => $payment->idempotency_key, 'returnCode' => '00', 'reasonCode' => '00', 'message' => 'Başarılı'];
-        $callback['hashedData'] = (new \CashierGaranti\Garanti\Signature(self::SWITCH_ID, 'wrong'))->hash($payment->idempotency_key, self::SWITCH_ID, '00', '00', 'Başarılı');
+        $callback['hashedData'] = (new \CashierGaranti\Api\Signature(self::SWITCH_ID, 'wrong'))->hash($payment->idempotency_key, self::SWITCH_ID, '00', '00', 'Başarılı');
 
         $this->post(route('cashier.callback', ['garanti', $payment->id]), $callback);
 

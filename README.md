@@ -25,12 +25,14 @@ php artisan migrate
 CASHIER_GATEWAY=garanti
 GARANTI_SWITCH_ID=...
 GARANTI_SWITCH_PASSWORD=...
-GARANTI_BASE_URL=https://kartsaklamabackend.garanti.com.tr   # the default is the test environment
 GARANTI_ACQUIRER_ID=62          # 62 = Garanti; empty lets Switch route by card
 GARANTI_SERVER_IP=203.0.113.10  # your server's public IPv4, sent for renewals (no customer present)
 ```
 
-Without these variables the package uses Garanti's public **test** Switch credentials from the docs.
+- **Testing:** `GARANTI_SANDBOX=true` uses Garanti's test environment, with its public test Switch credentials when ID and password are empty.
+- **Validation:** the configuration is checked when the gateway is first used. Missing credentials, or the test host while not in sandbox, throw `GatewayMisconfigured`.
+- **Health check:** `php artisan cashier:doctor` checks the configuration, the credentials and the response signatures against the API.
+- **Logging:** set `CASHIER_LOGGER` to a log channel to log every API call, with the card number masked.
 
 Then follow the cashier-core README: add the `Billable` trait, define prices in `config/cashier-prices.php`, and schedule `cashier:bill`.
 
@@ -63,13 +65,27 @@ Then follow the cashier-core README: add the `Billable` trait, define prices in 
 - **Unknown** (reconciled, never resent): timeouts, 5xx responses, `99`, `67`, `31`, `03`, `12/1200`, a reused request id, and responses whose signature does not verify.
 - **Rejected requests** (`10`, `11`, `83`; validation errors with their `errorMap`) throw `InvalidGatewayRequest`.
 
-## Extras
+## Several merchant accounts
+
+Add connections to `config/cashier-garanti.php`. Each one overrides the default settings:
 
 ```php
-use CashierCore\Cashier;
+'connections' => [
+    'storeB' => ['switch_id' => env('GARANTI_STOREB_SWITCH_ID'), 'switch_password' => env('GARANTI_STOREB_SWITCH_PASSWORD')],
+],
+```
+
+Then use the gateway name `garanti:storeB`, for example `->gateway('garanti:storeB')` on a subscription, or `PaymentOptions::make()->gateway('garanti:storeB')`. Cards, payments and renewals stay on that account.
+
+## Extras
+
+`Garanti::gateway()` returns the typed driver (`GarantiGateway`), so its extras are autocompleted. Pass a connection name for another account: `Garanti::gateway('storeB')`.
+
+```php
+use CashierGaranti\Garanti;
 use CashierCore\Gateway\Data\Money;
 
-$garanti = Cashier::gateway('garanti');
+$garanti = Garanti::gateway();
 
 // Installment options for a BIN.
 $garanti->installmentOptions(Money::of(100000, 'TRY'), '554960');
@@ -83,6 +99,22 @@ return redirect($url);
 $card = $garanti->cardFromEntryPage($request, $user->cashierCustomerProfile('garanti'), session('garanti_card_request'));
 $user->registerPaymentMethod($card);
 ```
+
+## Code layout
+
+| Path | Purpose |
+|---|---|
+| `GarantiGateway` | Implements the cashier-core contract and delegates to the operations |
+| `GarantiConfig` | Validated settings of one connection |
+| `Operations/Cards` | Kart Saklama: save, update expiry, delete, card entry page |
+| `Operations/Payments` | Token charges, refunds, order inquiries |
+| `Operations/OnSessionPayments` | 3D Secure (`swt3dengine`) and the payment page (SOS). The flow and a card stored before 3DS are kept in the payment's `gateway_state` |
+| `Operations/Health` | `cashier:doctor` checks |
+| `Api/SwitchClient`, `Api/Signature` | Signed JSON transport and every hash |
+| `Api/Responses/*` | Typed responses (`PaymentResponse::approved()`, `bankCode()`, `OrderInquiryResponse::notFound()`…) that hold Garanti's quirks |
+| `Api/Requests/*` | The payment body and the 3D form |
+| `Mapping/ResultMapper` | Responses to `ChargeResult`, including the decline classification |
+| `Support/*` | Formats (expiry, currency, brand), customer fields, token scope |
 
 ## Testing
 
