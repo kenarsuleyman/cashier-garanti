@@ -22,7 +22,7 @@
         "guzzlehttp/guzzle": "^7.8|^8.0",
         "illuminate/http": "^12.0|^13.0",
         "illuminate/support": "^12.0|^13.0",
-        "kenarsuleyman/cashier-core": "^0.1"
+        "kenarsuleyman/cashier-core": "^0.1 || ^0.2"
     },
     "require-dev": {
         "orchestra/testbench": "^10.0|^11.0",
