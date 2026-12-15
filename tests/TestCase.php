@@ -45,7 +45,7 @@ abstract class TestCase extends OrchestraTestCase
     protected function defineDatabaseMigrations(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
-        $this->loadMigrationsFrom(__DIR__.'/../vendor/cashier-core/cashier-core/database/migrations');
+        $this->loadMigrationsFrom(__DIR__.'/../vendor/kenarsuleyman/cashier-core/database/migrations');
     }
 
     protected function tearDown(): void

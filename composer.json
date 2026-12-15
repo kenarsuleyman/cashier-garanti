@@ -1,5 +1,5 @@
 {
-    "name": "cashier-garanti/cashier-garanti",
+    "name": "kenarsuleyman/cashier-garanti",
     "description": "Garanti BBVA (Kart Saklama + Switch) payment gateway driver for cashier-core (Laravel Cashier-style subscription billing).",
     "keywords": [
         "laravel",
@@ -10,14 +10,19 @@
         "cashier"
     ],
     "license": "MIT",
+    "authors": [
+        {
+            "name": "Suleyman Kenar"
+        }
+    ],
     "type": "library",
     "require": {
         "php": "^8.3",
         "ext-json": "*",
-        "cashier-core/cashier-core": "dev-main",
         "guzzlehttp/guzzle": "^7.8|^8.0",
         "illuminate/http": "^12.0|^13.0",
-        "illuminate/support": "^12.0|^13.0"
+        "illuminate/support": "^12.0|^13.0",
+        "kenarsuleyman/cashier-core": "^0.1"
     },
     "require-dev": {
         "orchestra/testbench": "^10.0|^11.0",
@@ -34,6 +39,9 @@
         }
     },
     "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        },
         "laravel": {
             "providers": [
                 "CashierGaranti\\GarantiServiceProvider"
@@ -43,7 +51,7 @@
     "repositories": [
         {
             "type": "path",
-            "url": "../cashier-core",
+            "url": "../cashier-core*",
             "options": {
                 "symlink": true
             }

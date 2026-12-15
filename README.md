@@ -1,6 +1,6 @@
 # Cashier Garanti
 
-[Garanti BBVA](https://dev.garantibbva.com.tr) gateway driver for **cashier-core**, a Laravel Cashier-style subscription billing engine.
+[Garanti BBVA](https://dev.garantibbva.com.tr) gateway driver for **[cashier-core](https://github.com/kenarsuleyman/cashier-core)**, a Laravel Cashier-style subscription billing engine.
 
 - **Subscriptions** (trials, proration, quantities, coupons, dunning, receipts…) are run by cashier-core's own engine.
 - **This package** uses Garanti's **Kart Saklama + Switch** JSON API. It covers:
@@ -13,10 +13,12 @@
 
 Requires PHP 8.3+ and Laravel 12 or 13.
 
+Version 0.x: the API may still change between minor versions. Tested against Garanti's test environment, not yet with live payments.
+
 ## Installation
 
 ```bash
-composer require cashier-core/cashier-core cashier-garanti/cashier-garanti
+composer require kenarsuleyman/cashier-core kenarsuleyman/cashier-garanti
 php artisan vendor:publish --tag=cashier-migrations
 php artisan migrate
 ```
@@ -119,7 +121,7 @@ $user->registerPaymentMethod($card);
 ## Testing
 
 ```bash
-composer install                   # links ../cashier-core through a path repository
+composer install                   # uses ../cashier-core if you have it checked out
 vendor/bin/phpunit                 # offline: the Switch API is faked with Http::fake()
 vendor/bin/phpunit --group live    # Garanti's Kart Saklama / Switch test environment
 ```
@@ -136,3 +138,7 @@ The live suite uses the public test Switch credentials from the docs, or `GARANT
 - installment options.
 
 Only some published test cards can be tokenised; `5549602763692019` (05/30, CVV 775) works. The 3D OTP is `123456` on the Switch pages, or `147852` on the bank pages.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
